@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Application, { STATUSES } from './Application.js';
+import mongoose from 'mongoose';
 
 const router = Router();
 const FIELDS = ['company', 'role', 'status', 'packageLpa', 'nextDate'];
@@ -16,7 +17,16 @@ const notFound = (res) => res.status(404).json({ message: 'Application not found
 router.get('/', async (req, res) => {
   const { status, search } = req.query;
   const filter = {};
+
+  // Reject requests that supply an invalid status value
+  if (status && !STATUSES.includes(status)) {
+    return res.status(400).json({
+      message: `Invalid status '${status}'. Allowed values: ${STATUSES.join(', ')}`,
+    });
+  }
+
   if (STATUSES.includes(status)) filter.status = status;
+
   if (typeof search === 'string' && search.trim()) {
     const regex = new RegExp(escapeRegex(search.trim()), 'i');
     filter.$or = [{ company: regex }, { role: regex }];
@@ -36,7 +46,15 @@ router.post('/', async (req, res) => {
 });
 
 router.patch('/:id', async (req, res) => {
-  const doc = await Application.findByIdAndUpdate(req.params.id, pick(req.body), {
+  const idStr = req.params.id;
+  if (!mongoose.Types.ObjectId.isValid(idStr)) {
+    return res.status(400).json({ message: 'Invalid application ID' });
+  }
+  const updates = pick(req.body);
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({ message: 'No valid fields provided to update' });
+  }
+  const doc = await Application.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true,
   });
@@ -44,7 +62,11 @@ router.patch('/:id', async (req, res) => {
 });
 
 router.delete('/:id', async (req, res) => {
-  const doc = await Application.findByIdAndDelete(req.params.id);
+  const idStr = req.params.id;
+  if (!mongoose.Types.ObjectId.isValid(idStr)) {
+    return res.status(400).json({ message: 'Invalid application ID' });
+  }
+  const doc = await Application.findByIdAndDelete(idStr);
   doc ? res.status(204).end() : notFound(res);
 });
 
