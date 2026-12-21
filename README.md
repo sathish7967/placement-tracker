@@ -4,34 +4,53 @@ Students apply to many companies and lose track of test and interview stages.
 This app records each application, its status, package and next round date.
 
 ## Features
-- Add, view, update status, delete
-- Filter by status, search by company or role
-- Live count per status (MongoDB aggregation)
-- Validation on client and server, central error handling
+- Add, view, edit and delete applications
+- Update status, filter by status, search by company or role
+- Count per status
+- Validation and error handling
 
-## Run it
-Needs Node 20+ and MongoDB (local or Atlas).
+## Technologies and architecture
+MongoDB, Mongoose, Express, React (Vite), Node.js.
+React (client) -> /api (Vite proxy) -> Express routes -> Mongoose -> MongoDB
 
-    cd server && npm install && cp .env.example .env && npm run dev
-    cd client && npm install && npm run dev     # second terminal
+## Installation
+Needs Node 20.19+ and MongoDB running.
+
+    cd server
+    npm install
+    cp .env.example .env     # Windows: copy .env.example .env
+    npm run dev
+
+    cd client                # second terminal
+    npm install
+    npm run dev
 
 Open http://localhost:5173
 
-## API
-| Method | Route | Purpose |
-|---|---|---|
-| GET | /api/applications?status=&search= | List |
-| GET | /api/applications/stats | Count by status |
-| POST | /api/applications | Create |
-| PATCH | /api/applications/:id | Update |
-| DELETE | /api/applications/:id | Delete |
+## Screenshot
+![App](screenshot.png)
 
-## Design decisions
-- Field allow-list on writes prevents mass assignment.
-- Search text is escaped before building a regex.
-- Debounce and AbortController stop stale responses overwriting new ones.
-- Vite proxies /api, so CORS setup is not needed in development.
+## Testing (manual)
+| Test | Result |
+|---|---|
+| Add an application and change its status | Pass |
+| Edit, save and refresh | Pass |
+| Invalid status filter returns 400 | Pass |
+| Invalid ID on delete returns 400 | Pass |
+| Empty update returns 400 | Pass |
+| Cancel discards changes | TO TEST |
+| Search and delete | TO TEST |
 
-## Limitations and next steps
-No login (all users share data), no pagination, no automated tests, no editing
-of details other than status in the UI. Next: JWT auth, edit form, API tests.
+## Known limitations
+No login, pagination, rate limiting or automated tests.
+No upper limit on package, and past dates are accepted.
+
+## AI tools used
+The base code was generated with Claude. Code0 was used for:
+
+1. **Code review and fixes:** it reported 8 issues and fixed three (status filter,
+   invalid ID, empty update). I verified these with curl.
+2. **Edit feature:** it added a form using the PATCH route. I verified that
+   saved changes remain after refresh.
+3. **Edit and Cancel buttons:** I asked it to show the form only when needed.
+   I verified: TO TEST
