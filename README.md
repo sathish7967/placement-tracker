@@ -28,7 +28,8 @@ Needs Node 20.19+ and MongoDB running.
 Open http://localhost:5173
 
 ## Screenshot
-![App](screenshot.png)
+<img width="1528" height="917" alt="image" src="https://github.com/user-attachments/assets/160d32fd-c963-44a6-8470-16eb53def105" />
+
 
 ## Testing (manual)
 | Test | Result |
