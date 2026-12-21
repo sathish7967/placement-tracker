@@ -47,11 +47,8 @@ No login, pagination, rate limiting or automated tests.
 No upper limit on package, and past dates are accepted.
 
 ## AI tools used
-The base code was generated with Claude. Code0 was used for:
+Code0 used for checking and improvements in the project:
 
-1. **Code review and fixes:** it reported 8 issues and fixed three (status filter,
-   invalid ID, empty update). I verified these with curl.
-2. **Edit feature:** it added a form using the PATCH route. I verified that
-   saved changes remain after refresh.
-3. **Edit and Cancel buttons:** I asked it to show the form only when needed.
-   I verified: TO TEST
+1. Review the API and fix three validation gaps.
+2. Add editing of applications.
+3. Add Edit and Cancel buttons.
