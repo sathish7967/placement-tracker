@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import ApplicationForm from './ApplicationForm.jsx';
+import EditApplication from './EditApplication.jsx';
 
 export const STATUSES = ['Applied', 'Online Test', 'Interview', 'Offer', 'Rejected'];
 
@@ -12,6 +13,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0); // bump to refetch
+  const [editingId, setEditingId] = useState(null); // id of application with edit form open
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +93,12 @@ export default function App() {
             <button onClick={() => window.confirm(`Delete ${a.company}?`) && mutate(() => api.remove(a._id))}>
               Delete
             </button>
+            <button onClick={() => setEditingId(a._id)}>Edit</button>
+            {editingId === a._id && (
+              <EditApplication app={a}
+                onUpdate={(data) => mutate(() => api.update(a._id, data))}
+                onCancel={() => setEditingId(null)} />
+            )}
           </li>
         ))}
       </ul>
